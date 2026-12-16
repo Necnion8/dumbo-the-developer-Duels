@@ -164,6 +164,7 @@ public class KitImpl extends BaseButton implements Kit {
         HUNGER,
         LOKA,
         BOXING,
-        ROUNDS3;
+        ROUNDS3,
+        OLD_COMBAT;
     }
 }

@@ -52,9 +52,10 @@ public class OptionsGui extends SinglePageGui<DuelsPlugin> {
         COMBO(Material.IRON_SWORD, Characteristic.COMBO, "When enabled, players will", "have no delay between hits."),
         LOKA(Material.DIAMOND_SWORD, Characteristic.LOKA, "When enabled, player,s damage", "will get increased by 33%"),
         HUNGER(Material.COOKED_BEEF, Characteristic.HUNGER, "When enabled, players will", "not hungry."),
-        ROUNDS3(Material.GOLD_INGOT, Characteristic.ROUNDS3, "When enabled, duels will", "have 3 rounds.");
+        ROUNDS3(Material.GOLD_INGOT, Characteristic.ROUNDS3, "When enabled, duels will", "have 3 rounds."),
 /*      PLACE(Material.STONE, Characteristic.PLACE, "When enabled, players can", "be placed blocks in arena."),
         BREAK(Material.STONE, Characteristic.BREAK, "When enabled, players can", "be break blocks in arena.");*/
+        OLD_COMBAT(Material.WOODEN_SWORD, Characteristic.OLD_COMBAT, "When enabled, players will", "not have an attack cooldown", "disabling 1.9+ combat mechanics.");
         @Getter
         private final Material displayed;
         @Getter

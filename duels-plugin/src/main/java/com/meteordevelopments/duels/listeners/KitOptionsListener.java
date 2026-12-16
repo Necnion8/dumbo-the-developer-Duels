@@ -14,9 +14,11 @@ import com.meteordevelopments.duels.util.PlayerUtil;
 import com.meteordevelopments.duels.util.compat.CompatUtil;
 import com.meteordevelopments.duels.util.compat.Items;
 import com.meteordevelopments.duels.util.metadata.MetadataUtil;
+import lombok.val;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.block.Block;
 import org.bukkit.entity.*;
 import org.bukkit.event.Event.Result;
@@ -38,6 +40,7 @@ import org.bukkit.inventory.ItemStack;
 public class KitOptionsListener implements Listener {
 
     private static final String METADATA_KEY = "Duels-MaxNoDamageTicks";
+    private static final String ATTACK_SPEED_METADATA_KEY = "Duels-AttributeAttackSpeedBaseValue";
 
     private final DuelsPlugin plugin;
     private final Config config;
@@ -411,6 +414,53 @@ public class KitOptionsListener implements Listener {
         }
 
         event.setCancelled(true);
+    }
+
+    @EventHandler
+    public void on(final MatchStartEvent event) {
+        final ArenaImpl arena = arenaManager.get(event.getMatch().getArena().getName());
+
+        if (arena == null || !isEnabled(arena, Characteristic.OLD_COMBAT)) {
+            return;
+        }
+
+        for (final Player player : event.getPlayers()) {
+            val attribute = player.getAttribute(Attribute.GENERIC_ATTACK_SPEED);
+            if (attribute == null) {
+                continue;
+            }
+            MetadataUtil.put(plugin, player, ATTACK_SPEED_METADATA_KEY, attribute.getBaseValue());
+            attribute.setBaseValue(1024d);
+        }
+    }
+
+    @EventHandler
+    public void on(final MatchEndEvent event) {
+        final ArenaImpl arena = arenaManager.get(event.getMatch().getArena().getName());
+
+        if (arena == null || !isEnabled(arena, Characteristic.OLD_COMBAT)) {
+            return;
+        }
+
+        final DuelMatch match = arena.getMatch();
+
+        if (match == null) {
+            return;
+        }
+
+        match.getAllPlayers().forEach(player -> {
+            final Object value = MetadataUtil.removeAndGet(plugin, player, ATTACK_SPEED_METADATA_KEY);
+
+            if (value == null) {
+                return;
+            }
+
+            val attribute = player.getAttribute(Attribute.GENERIC_ATTACK_SPEED);
+            if (attribute == null) {
+                return;
+            }
+            attribute.setBaseValue((Double) value);
+        });
     }
 
     private class ComboPre1_14Listener implements Listener {
