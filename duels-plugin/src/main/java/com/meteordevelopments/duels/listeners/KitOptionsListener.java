@@ -30,6 +30,8 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import java.util.HashSet;
 import java.util.UUID;
+
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
@@ -432,6 +434,28 @@ public class KitOptionsListener implements Listener {
             MetadataUtil.put(plugin, player, ATTACK_SPEED_METADATA_KEY, attribute.getBaseValue());
             attribute.setBaseValue(1024d);
         }
+    }
+
+    @EventHandler
+    public void on(final PlayerQuitEvent event) {
+        Player player = event.getPlayer();
+        ArenaImpl arena = arenaManager.get(player);
+
+        if (arena == null || !isEnabled(arena, Characteristic.OLD_COMBAT)) {
+            return;
+        }
+
+        final Object value = MetadataUtil.removeAndGet(plugin, player, ATTACK_SPEED_METADATA_KEY);
+
+        if (value == null) {
+            return;
+        }
+
+        val attribute = player.getAttribute(Attribute.GENERIC_ATTACK_SPEED);
+        if (attribute == null) {
+            return;
+        }
+        attribute.setBaseValue((Double) value);
     }
 
     @EventHandler
