@@ -136,9 +136,9 @@ public class PlayerInfoManager implements Loadable {
 
             if (info != null) {
                 player.spigot().respawn();
-                teleport.tryTeleport(player, info.getLocation());
                 PlayerUtil.reset(player);
                 info.restore(player);
+                teleport.tryTeleport(player, info.getLocation());
             }
         });
 
@@ -284,8 +284,8 @@ public class PlayerInfoManager implements Loadable {
                 return;
             }
 
-            teleport.tryTeleport(player, info.getLocation());
             info.restore(player, true);
+            teleport.tryTeleport(player, info.getLocation());
         }
 
         @EventHandler(priority = EventPriority.HIGHEST)
@@ -325,7 +325,7 @@ public class PlayerInfoManager implements Loadable {
                 essentials.setBackLocation(player, event.getRespawnLocation());
             }
 
-            plugin.doSyncAfter(() -> {
+//            plugin.doSyncAfter(() -> {
                 // Do not remove cached data if player left while respawning.
                 if (!player.isOnline()) {
                     return;
@@ -341,10 +341,9 @@ public class PlayerInfoManager implements Loadable {
                 }
 
                 remove(player);
-                DuelsPlugin.getFoliaLib().getScheduler().runAtEntity(player, task -> {
-                    info.restore(player, true);
-                });
-            }, 1L);
+//                DuelsPlugin.getFoliaLib().getScheduler().runAtEntity(player, task -> info.restore(player));
+                info.restore(player, true);
+//            }, 1L);
         }
     }
 }

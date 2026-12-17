@@ -28,6 +28,7 @@ import com.meteordevelopments.duels.util.PlayerUtil;
 import com.meteordevelopments.duels.util.compat.CompatUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -159,11 +160,16 @@ public class SpectateManagerImpl implements Loadable, SpectateManager {
         }
 
         // Cache current player state to return to after spectating is over
+        final Location playerOriginalLocation = player.getLocation().clone();
+        teleport.tryTeleport(player, target.getLocation().clone().add(0, 2, 0));
         playerManager.create(player);
+        if (config.isTeleportToLastLocation()) {
+            playerManager.get(player).setLocation(playerOriginalLocation);
+        }
         PlayerUtil.reset(player);
 
         // Teleport before putting in map to prevent teleport being cancelled
-        teleport.tryTeleport(player, target.getLocation().clone().add(0, 2, 0));
+//        teleport.tryTeleport(player, target.getLocation().clone().add(0, 2, 0));
         spectators.put(player.getUniqueId(), spectator);
         arenas.put(arena, spectator);
 
@@ -209,8 +215,8 @@ public class SpectateManagerImpl implements Loadable, SpectateManager {
         final PlayerInfo info = playerManager.remove(player);
 
         if (info != null) {
-            teleport.tryTeleport(player, info.getLocation());
             info.restore(player);
+            teleport.tryTeleport(player, info.getLocation());
         } else {
             teleport.tryTeleport(player, playerManager.getLobby());
         }

@@ -195,9 +195,9 @@ public class DuelManager implements Loadable {
                         if (!(match.isOwnInventory() && config.isOwnInventoryDropInventoryItems())) {
                             PlayerUtil.reset(loser);
                         }
-                        
-                        teleport.tryTeleport(loser, loserInfo.getLocation());
+
                         loserInfo.restore(loser, config.isRestorePotionEffectsOnEnd());
+                        teleport.tryTeleport(loser, loserInfo.getLocation());
                     }
                 }
                 
@@ -227,9 +227,6 @@ public class DuelManager implements Loadable {
             return false;
         }
 
-        endgameLeaveRequests.add(player.getUniqueId());
-        playerManager.restorePvP(player);
-
         final PlayerInfo info = playerManager.get(player);
         if (info != null) {
             playerManager.remove(player);
@@ -239,6 +236,8 @@ public class DuelManager implements Loadable {
             }
 
             teleport.tryTeleport(player, info.getLocation());
+            endgameLeaveRequests.add(player.getUniqueId());
+            playerManager.restorePvP(player);
 
             if (match.isOwnInventory()) {
                 info.restoreWithoutExperience(player, config.isRestorePotionEffectsOnEnd());
@@ -248,6 +247,8 @@ public class DuelManager implements Loadable {
         } else {
             PlayerUtil.reset(player);
             teleport.tryTeleport(player, playerManager.getLobby());
+            endgameLeaveRequests.add(player.getUniqueId());
+            playerManager.restorePvP(player);
         }
 
         if (endgameLeaveCommandRuns.add(arena.getName())) {
@@ -306,7 +307,6 @@ public class DuelManager implements Loadable {
             }
 
             if (info != null) {
-                teleport.tryTeleport(winner, info.getLocation());
                 if (match.isOwnInventory()) {
                     // Preserve any XP gained during the duel when using own inventory
                     info.restoreWithoutExperience(winner, config.isRestorePotionEffectsOnEnd());
@@ -314,6 +314,7 @@ public class DuelManager implements Loadable {
                     // Restore saved experience for non-own-inventory matches
                     info.restore(winner, config.isRestorePotionEffectsOnEnd());
                 }
+                teleport.tryTeleport(winner, info.getLocation());
             } else {
                 teleport.tryTeleport(winner, playerManager.getLobby());
             }
@@ -435,8 +436,8 @@ public class DuelManager implements Loadable {
             }
 
             if (info != null) {
-                teleport.tryTeleport(player, info.getLocation());
                 info.restore(player, config.isRestorePotionEffectsOnEnd());
+                teleport.tryTeleport(player, info.getLocation());
             } else {
                 // If somehow PlayerInfo is not found...
                 teleport.tryTeleport(player, playerManager.getLobby());
@@ -503,7 +504,6 @@ public class DuelManager implements Loadable {
             }
 
             if (info != null) {
-                teleport.tryTeleport(winner, info.getLocation());
                 if (match.isOwnInventory()) {
                     // Preserve any XP gained during the duel when using own inventory
                     info.restoreWithoutExperience(winner, config.isRestorePotionEffectsOnEnd());
@@ -511,6 +511,7 @@ public class DuelManager implements Loadable {
                     // Restore saved experience for non-own-inventory matches
                     info.restore(winner, config.isRestorePotionEffectsOnEnd());
                 }
+                teleport.tryTeleport(winner, info.getLocation());
             } else {
                 teleport.tryTeleport(winner, playerManager.getLobby());
             }
@@ -548,7 +549,6 @@ public class DuelManager implements Loadable {
             }
 
             if (info != null) {
-                teleport.tryTeleport(loser, info.getLocation());
                 if (match.isOwnInventory()) {
                     // Preserve any XP gained during the duel when using own inventory
                     info.restoreWithoutExperience(loser, config.isRestorePotionEffectsOnEnd());
@@ -556,6 +556,7 @@ public class DuelManager implements Loadable {
                     // Restore saved experience for non-own-inventory matches
                     info.restore(loser, config.isRestorePotionEffectsOnEnd());
                 }
+                teleport.tryTeleport(loser, info.getLocation());
             } else {
                 teleport.tryTeleport(loser, playerManager.getLobby());
             }
@@ -791,8 +792,13 @@ public class DuelManager implements Loadable {
             final boolean dropOwnInv = match.isOwnInventory() && config.isOwnInventoryDropInventoryItems();
             // If using own inventory (regardless of drop setting), do not restore experience to preserve XP changes
             final boolean restoreExperience = !match.isOwnInventory();
-            playerManager.create(player, dropOwnInv, restoreExperience);
+
+            final Location playerOriginalLocation = player.getLocation().clone();
             teleport.tryTeleport(player, location);
+            playerManager.create(player, dropOwnInv, restoreExperience);
+            if (config.isTeleportToLastLocation()) {
+                playerManager.get(player).setLocation(playerOriginalLocation);
+            }
 
             if (config.isClearEffectsOnStart()) {
                 PlayerUtil.clearAllEffects(player);
